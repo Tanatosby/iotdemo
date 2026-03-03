@@ -12,16 +12,28 @@ function updateMotorData() {
     const directions = ['forward', 'backward', 'stopped'];
 
     data = data.map(motor => {
-        // Random speed between 0 and 500
-        const randomSpeed = Math.floor(Math.random() * 501);
-        // Random direction from the array
         const randomDir = directions[Math.floor(Math.random() * directions.length)];
+        const randomSpeed = randomDir === 'stopped' ? 0 : Math.floor(Math.random() * 501);
 
-        return {
-            ...motor,
-            speed: randomDir === 'stopped' ? 0 : randomSpeed,
-            direction: randomDir
-        };
+        // Logic for the LED Color
+        let statusClass = '';
+        
+        if (randomDir === 'stopped' || randomSpeed > 400) {
+            statusClass = 'dot-red';
+        } else if (randomSpeed >= 300 && randomSpeed <= 400) {
+            statusClass = 'dot-green';
+        } else {
+            statusClass = 'dot-yellow';
+        }
+
+        // Update the Dot in the Nav Bar
+        const dotElement = document.getElementById(`dot-${motor.name}`);
+        if (dotElement) {
+            // Clear old classes and add the new one
+            dotElement.className = 'dot ' + statusClass;
+        }
+
+        return { ...motor, speed: randomSpeed, direction: randomDir };
     });
 
     renderCards();
